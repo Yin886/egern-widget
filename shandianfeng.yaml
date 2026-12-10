@@ -1,0 +1,27 @@
+name: "闪电蜂换电"
+description: "桌面小组件显示闪电蜂换电电量、套餐剩余与状态（待抓包接入接口后填 env）"
+env_schema:
+  API_URL:
+    name: 接口地址
+    description: 小程序电量接口 URL（抓包确认后填）
+    default_value: " "
+  TOKEN:
+    name: 登录凭证
+    description: 抓包得到的 Token，不要发给别人
+    default_value: " "
+  METHOD:
+    name: 请求方法
+    description: GET 或 POST
+    default_value: "GET"
+  BODY:
+    name: 请求体
+    description: POST 时的 JSON 字符串，没有留空
+    default_value: " "
+scriptings:
+  - generic:
+      name: "shandianfeng"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/shandianfeng.js"
+      timeout: 20
+widgets:
+  - name: "闪电蜂换电"
+    script_name: "shandianfeng"
