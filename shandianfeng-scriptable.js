@@ -10,7 +10,7 @@ const TOKEN = "";
 const METHOD = "GET";
 const BODY = "";
 const EXPIRY = "2026-12-30T09:07:49+08:00"; // 套餐到期，续费后改这里
-const OPEN_URL = "weixin://app/wx5aa333606550dfd5/jumpWxa/?userName=gh_c09aa9e4240b";
+const OPEN_URL = "weixin://"; // 微信已封原始ID直达跳转，点按打开微信；小程序直达用微信内「添加到桌面」
 const DEFAULT_SOC = 99;
 const DEFAULT_AT = "2026-12-10T18:25:03+08:00";
 const KEY = "shandianfeng_semi";
@@ -114,7 +114,7 @@ const cd = countdown();
 const remain = w.addText(cd.text);
 remain.font = Font.semiboldSystemFont(12);
 remain.textColor = new Color(cd.urgent ? "#FF453A" : "#FFFFFFCC");
-const sub = w.addText(live ? "实时电量" : "上次查看 " + fmtAt(data.at) + " · 点我直达");
+const sub = w.addText(live ? "实时电量" : "上次查看 " + fmtAt(data.at) + " · 点我开微信");
 sub.font = Font.systemFont(10);
 sub.textColor = new Color("#FFFFFF88");
 
