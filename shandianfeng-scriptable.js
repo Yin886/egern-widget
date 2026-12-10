@@ -10,7 +10,7 @@ const TOKEN = "";
 const METHOD = "GET";
 const BODY = "";
 const EXPIRY = "2026-12-30T09:07:49+08:00"; // 套餐到期，续费后改这里
-const OPEN_URL = "weixin://dl/business/?t=Zb8WmypUfbALhzd";
+const OPEN_URL = "weixin://app/wx5aa333606550dfd5/jumpWxa/?userName=gh_c09aa9e4240b";
 const DEFAULT_SOC = 99;
 const DEFAULT_AT = "2026-12-10T18:25:03+08:00";
 const KEY = "shandianfeng_semi";
