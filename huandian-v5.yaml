@@ -1,0 +1,21 @@
+name: "闪电蜂换电电量"
+description: "桌面显示闪电蜂换电剩余电量，并在打开小程序时自动捕获更新 Token（电量环大版 v5）"
+author: "Yin886"
+mitm:
+  hostnames:
+    - "syzzz01.huandian.cloud"
+scriptings:
+  - http_request:
+      name: "换电自动抓Token"
+      match: "^https://syzzz01\\.huandian\\.cloud/user/cell"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-token.js"
+      timeout: 10
+      update_interval: 3600
+  - generic:
+      name: "换电电量"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-battery-v5.js"
+      timeout: 15
+      update_interval: 3600
+widgets:
+  - name: "换电电量"
+    script_name: "换电电量"
