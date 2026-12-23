@@ -13,3 +13,12 @@ Egern 小组件脚本仓库。我用的 Egern 小组件都放在这里，每个�
 ```
 https://raw.githubusercontent.com/Yin886/egern-widget/refs/heads/main/%E7%BD%91%E7%BB%9C%E8%AF%8A%E6%96%AD%E9%9B%B7%E8%BE%BE.js
 ```
+### ⚡ 闪电蜂换电
+
+桌面显示闪电蜂换电四格竖电池与四档变色电量（75/50/25 分档），含实时电压、到期日期、电池编号、上报时间与在线状态，并在打开小程序时自动捕获更新 Token。
+
+远程引用链接：
+
+```
+https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-v6.yaml
+```
