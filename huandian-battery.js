@@ -1,22 +1,85 @@
+// 闪电蜂换电电量小组件（深海绿电量环版）
+// Token 优先读自动捕获存入的 storage，其次读 Env 的 AUTHORIZATION。
+// Token 只保存在手机本地，不要把真实 Token 写进这个文件。
+
+function gradient(colors) {
+  return {
+    type: "linear",
+    colors,
+    stops: colors.length === 3 ? [0, 0.55, 1] : undefined,
+    startPoint: { x: 0, y: 0 },
+    endPoint: { x: 1, y: 1 }
+  };
+}
+
+function header(rightText) {
+  return {
+    type: "stack",
+    direction: "row",
+    alignItems: "center",
+    gap: 5,
+    children: [
+      { type: "image", src: "sf-symbol:bolt.fill", width: 13, height: 13, color: "#FFFFFFEE" },
+      { type: "text", text: "闪电蜂换电", font: { size: "caption1", weight: "semibold" }, textColor: "#FFFFFFEE" },
+      { type: "spacer" },
+      ...(rightText
+        ? [{ type: "text", text: rightText, font: { size: "caption2", weight: "medium" }, textColor: "#FFFFFFAA", maxLines: 1 }]
+        : [])
+    ]
+  };
+}
+
+function messageWidget(refreshAfter, colors, title, subtitle) {
+  return {
+    type: "widget",
+    padding: 16,
+    refreshAfter,
+    backgroundGradient: gradient(colors),
+    children: [
+      header(),
+      { type: "spacer" },
+      { type: "text", text: title, font: { size: "title3", weight: "bold" }, textColor: "#FFFFFF", maxLines: 1, minScale: 0.8 },
+      { type: "spacer", length: 4 },
+      { type: "text", text: subtitle, font: { size: "caption1" }, textColor: "#FFFFFFCC", maxLines: 2, minScale: 0.8 },
+      { type: "spacer" }
+    ]
+  };
+}
+
+// byVip 字段格式未完全确认，做防御式解析：日期字符串 / 时间戳 / 含到期字段的对象都认。
+function packageText(byVip) {
+  let raw = byVip;
+  if (raw && typeof raw === "object") {
+    raw = raw.endTime || raw.expireTime || raw.endDate || raw.expireDate || raw.validUntil || null;
+  }
+  if (raw == null || raw === "") return "";
+  let t = typeof raw === "number" ? raw : Date.parse(String(raw).replace(/-/g, "/"));
+  if (!isFinite(t)) return "";
+  if (t < 1e12) t *= 1000; // 秒级时间戳转毫秒
+  const days = Math.ceil((t - Date.now()) / 86400000);
+  if (days > 0) return `套餐剩 ${days} 天`;
+  if (days === 0) return "套餐今天到期";
+  return "套餐已到期";
+}
+
+function ringSvg(soc, ringRgb, centerRgb) {
+  const c = 2 * Math.PI * 42;
+  const offset = (c * (1 - Math.max(0, Math.min(100, soc)) / 100)).toFixed(1);
+  return "data:image/svg+xml," +
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
+    `<circle cx='50' cy='50' r='42' fill='${centerRgb}' stroke='rgba(255,255,255,0.25)' stroke-width='10'/>` +
+    `<circle cx='50' cy='50' r='42' fill='none' stroke='${ringRgb}' stroke-width='10' stroke-linecap='round' ` +
+    `stroke-dasharray='${c.toFixed(1)}' stroke-dashoffset='${offset}' transform='rotate(-90 50 50)'/>` +
+    `<text x='50' y='58' text-anchor='middle' font-family='sans-serif' font-size='23' font-weight='800' fill='rgb(255,255,255)'>${soc}%</text>` +
+    "</svg>";
+}
+
 export default async function(ctx) {
   const token = ctx.storage.get("huandian_token") || (ctx.env && ctx.env.AUTHORIZATION) || "YOUR_TOKEN_HERE";
   const refreshAfter = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
   if (!token || token === "YOUR_TOKEN_HERE") {
-    return {
-      type: "widget",
-      padding: 14,
-      backgroundGradient: {
-        type: "linear",
-        colors: ["#374151", "#1F2937"],
-        startPoint: { x: 0, y: 0 },
-        endPoint: { x: 1, y: 1 }
-      },
-      children: [
-        { type: "text", text: "请填入 Authorization", font: { size: "headline", weight: "bold" }, textColor: "#FFFFFF" },
-        { type: "text", text: "替换脚本第 2 行或 Env", font: { size: "caption1" }, textColor: "#FFFFFFCC" }
-      ]
-    };
+    return messageWidget(refreshAfter, ["#374151", "#1F2937"], "还没拿到 Token", "打开一次闪电蜂换电小程序，就会自动获取");
   }
 
   let res;
@@ -32,50 +95,20 @@ export default async function(ctx) {
     });
     res = await resp.json();
   } catch (e) {
-    return {
-      type: "widget",
-      padding: 14,
-      refreshAfter,
-      backgroundGradient: {
-        type: "linear",
-        colors: ["#4B5563", "#1F2937"],
-        startPoint: { x: 0, y: 0 },
-        endPoint: { x: 1, y: 1 }
-      },
-      children: [
-        { type: "text", text: "⚡ 换电电量", font: { size: "caption1", weight: "semibold" }, textColor: "#FFFFFFCC" },
-        { type: "spacer" },
-        { type: "text", text: "获取失败", font: { size: "title3", weight: "bold" }, textColor: "#FFFFFF" },
-        { type: "text", text: "稍后自动重试", font: { size: "caption2" }, textColor: "#FFFFFFBB" }
-      ]
-    };
+    return messageWidget(refreshAfter, ["#4B5563", "#1F2937"], "获取失败", "稍后自动重试");
   }
 
   if (!res || String(res.code) !== "200" || !res.data || res.data.dumpEnergy == null) {
-    return {
-      type: "widget",
-      padding: 14,
-      refreshAfter,
-      backgroundGradient: {
-        type: "linear",
-        colors: ["#D97706", "#92400E"],
-        startPoint: { x: 0, y: 0 },
-        endPoint: { x: 1, y: 1 }
-      },
-      children: [
-        { type: "text", text: "⚡ 换电电量", font: { size: "caption1", weight: "semibold" }, textColor: "#FFFFFFCC" },
-        { type: "spacer" },
-        { type: "text", text: "Token 已过期", font: { size: "headline", weight: "bold" }, textColor: "#FFFFFF" },
-        { type: "text", text: "请重新抓包替换", font: { size: "caption2" }, textColor: "#FFFFFFDD" }
-      ]
-    };
+    return messageWidget(refreshAfter, ["#D97706", "#92400E"], "Token 已过期", "打开一次小程序即可自动更新");
   }
 
   const soc = Number(res.data.dumpEnergy);
   const voltage = res.data.voltage || "-";
   const reportTime = (res.data.reportTime || "").slice(5, 16);
+  const pkg = packageText(res.data.byVip);
+  const status = soc <= 20 ? "该换电了" : soc <= 40 ? "电量偏低" : "电量充足";
 
-  // 锁屏小组件适配
+  // 锁屏小组件
   if (ctx.widgetFamily === "accessoryCircular") {
     return {
       type: "widget",
@@ -95,52 +128,51 @@ export default async function(ctx) {
     };
   }
 
-  // 主屏幕小组件：按电量自动切换绿 / 橙 / 红渐变背景
-  const colors = soc <= 20
-    ? ["#DC2626", "#991B1B"]
+  // 主屏幕：深海绿电量环，低电量自动变橙 / 红
+  const theme = soc <= 20
+    ? { bg: ["#450A0A", "#DC2626", "#F87171"], ring: "rgb(254,202,202)", center: "rgb(127,29,29)" }
     : soc <= 40
-      ? ["#F59E0B", "#B45309"]
-      : ["#10B981", "#047857"];
+      ? { bg: ["#7C2D12", "#EA580C", "#FB923C"], ring: "rgb(254,215,170)", center: "rgb(154,52,18)" }
+      : { bg: ["#064E3B", "#059669", "#34D399"], ring: "rgb(167,243,208)", center: "rgb(6,95,70)" };
+
+  const ringSize = ctx.widgetFamily === "systemMedium" || ctx.widgetFamily === "systemLarge" ? 92 : 76;
+  const detailLines = [`${voltage}V`, pkg].filter(Boolean);
 
   return {
     type: "widget",
-    padding: 14,
+    padding: 16,
     refreshAfter,
-    backgroundGradient: {
-      type: "linear",
-      colors,
-      startPoint: { x: 0, y: 0 },
-      endPoint: { x: 1, y: 1 }
-    },
+    backgroundGradient: gradient(theme.bg),
     children: [
+      header(reportTime),
+      { type: "spacer" },
       {
         type: "stack",
         direction: "row",
         alignItems: "center",
-        gap: 4,
+        gap: 12,
         children: [
-          { type: "image", src: "sf-symbol:bolt.fill", width: 13, height: 13, color: "#FFFFFFEE" },
-          { type: "text", text: "换电电量", font: { size: "caption1", weight: "semibold" }, textColor: "#FFFFFFEE" }
+          { type: "image", src: ringSvg(soc, theme.ring, theme.center), width: ringSize, height: ringSize },
+          {
+            type: "stack",
+            direction: "column",
+            alignItems: "start",
+            gap: 3,
+            children: [
+              { type: "text", text: status, font: { size: "title3", weight: "bold" }, textColor: "#FFFFFF", maxLines: 1, minScale: 0.8 },
+              ...detailLines.map((line) => ({
+                type: "text",
+                text: line,
+                font: { size: "caption1", weight: "medium" },
+                textColor: "#FFFFFFCC",
+                maxLines: 1,
+                minScale: 0.8
+              }))
+            ]
+          }
         ]
       },
-      { type: "spacer" },
-      {
-        type: "text",
-        text: `${soc}%`,
-        font: { size: 38, weight: "bold" },
-        textColor: "#FFFFFF",
-        maxLines: 1,
-        minScale: 0.7
-      },
-      { type: "spacer" },
-      {
-        type: "text",
-        text: `${voltage}V · ${reportTime}`,
-        font: { size: "caption2", weight: "medium" },
-        textColor: "#FFFFFFDD",
-        maxLines: 1,
-        minScale: 0.8
-      }
+      { type: "spacer" }
     ]
   };
 }
