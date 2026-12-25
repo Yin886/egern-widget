@@ -20,5 +20,5 @@ https://raw.githubusercontent.com/Yin886/egern-widget/refs/heads/main/%E7%BD%91%
 远程引用链接：
 
 ```
-https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-v9.yaml
+https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-v10.yaml
 ```
