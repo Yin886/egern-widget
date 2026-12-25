@@ -1,5 +1,5 @@
 name: "闪电蜂换电电量"
-description: "桌面显示闪电蜂换电四格竖电池与四档变色电量，并在打开小程序时自动捕获更新 Token（四格版 v10 点按扫一扫）"
+description: "桌面显示闪电蜂换电四格竖电池与四档变色电量，并在打开小程序时自动捕获更新 Token（四格版 v11 点按扫一扫）"
 author: "H"
 mitm:
   hostnames:
@@ -13,7 +13,7 @@ scriptings:
       update_interval: 3600
   - generic:
       name: "换电电量"
-      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-battery-v10.js"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-battery-v11.js"
       timeout: 15
       update_interval: 3600
 widgets:
