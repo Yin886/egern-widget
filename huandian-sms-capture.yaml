@@ -1,0 +1,21 @@
+name: "闪电蜂登录接口抓包(自动脱敏)"
+description: "仅记录闪电蜂短信验证码与登录接口的结构到脚本日志，自动打码手机号/验证码/Token，抓完即可关闭删除"
+author: "H"
+mitm:
+  hostnames:
+    - "syzzz01.huandian.cloud"
+scriptings:
+  - http_request:
+      name: "闪电蜂抓包-请求"
+      match: "^https://syzzz01\\.huandian\\.cloud/(sms|login|auth|user/login)"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-sms-capture.js"
+      body_required: true
+      timeout: 10
+      update_interval: 3600
+  - http_response:
+      name: "闪电蜂抓包-响应"
+      match: "^https://syzzz01\\.huandian\\.cloud/(sms|login|auth|user/login)"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-sms-capture.js"
+      body_required: true
+      timeout: 10
+      update_interval: 3600
