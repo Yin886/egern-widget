@@ -1,0 +1,13 @@
+name: "闪电蜂一键同步Token"
+description: "打开闪电蜂小程序自动抓 Token，点通知直接跳进「闪电蜂电量」App 完成同步"
+author: "H"
+mitm:
+  hostnames:
+    - "syzzz01.huandian.cloud"
+scriptings:
+  - http_request:
+      name: "闪电蜂一键同步Token"
+      match: "^https://syzzz01\\.huandian\\.cloud/user/cell"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-token-sync.js"
+      timeout: 10
+      update_interval: 3600
