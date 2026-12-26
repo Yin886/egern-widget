@@ -1,6 +1,15 @@
 name: "闪电蜂换电电量"
-description: "桌面显示闪电蜂换电四格竖电池与四档变色电量，并在打开小程序时自动捕获更新 Token（四格版 v11 点按扫一扫）"
+description: "桌面显示闪电蜂换电四格竖电池与四档变色电量，支持断网缓存兜底、低电量提醒、到期倒计时与点按跳微信扫一扫（v12）"
 author: "H"
+env_schema:
+  TAP_URL:
+    name: "点按跳转地址"
+    description: "默认跳微信扫一扫 weixin://scanqrcode，也可改成 weixin:// 或快捷指令链接"
+    default_value: "weixin://scanqrcode"
+  LOW_BATTERY_ALERT:
+    name: "低电量提醒阈值(%)"
+    description: "首次低于该百分比时推送一次换电提醒，填 0 关闭"
+    default_value: "20"
 mitm:
   hostnames:
     - "syzzz01.huandian.cloud"
@@ -13,7 +22,7 @@ scriptings:
       update_interval: 3600
   - generic:
       name: "换电电量"
-      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-battery-v11.js"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/huandian-battery-v12.js"
       timeout: 15
       update_interval: 3600
 widgets:
