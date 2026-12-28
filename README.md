@@ -13,14 +13,14 @@ Egern 小组件脚本仓库。我用的 Egern 小组件都放在这里，每个�
 ```
 https://raw.githubusercontent.com/Yin886/egern-widget/refs/heads/main/%E7%BD%91%E7%BB%9C%E8%AF%8A%E6%96%AD%E9%9B%B7%E8%BE%BE.js
 ```
-### <img src="icons/network-radar.svg" width="26" height="26" valign="middle" alt="网络诊断雷达 v2 图标"> 网络诊断雷达 v2（jadkg 版改）
+### <img src="icons/network-radar.svg" width="26" height="26" valign="middle" alt="网络诊断雷达 v2 图标"> 网络诊断雷达 v3（jadkg 版改）
 
 出口 IP / 纯净度 / 延迟走「代理总控」策略组检测（EXIT_POLICY 可改），不再落最终兜底；Claude 改测 api.anthropic.com，不再被 Cloudflare 403 误报拦截；流媒体（Netflix / Disney+ / Spotify / TikTok / YouTube / Prime）与 AI（ChatGPT / Claude / Gemini / DeepSeek / Grok / Muse）仍按各自规则分流。原作路小雨、Egern 适配 jadkg。
 
 雷达模块远程引用链接：
 
 ```
-https://raw.githubusercontent.com/Yin886/egern-widget/main/net-radar-egern-v2.yaml
+https://raw.githubusercontent.com/Yin886/egern-widget/main/net-radar-egern-v3.yaml
 ```
 
 延迟走势模块远程引用链接：
