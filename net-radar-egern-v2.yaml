@@ -1,0 +1,59 @@
+name: "网络诊断雷达（Egern 版 v2）"
+description: "v2：出口 IP/纯净度/延迟走 EXIT_POLICY 策略组（默认代理总控），Claude 改测 API 不再误报拦截。流媒体与 AI 服务检测，带真实图标，日间/夜间外观。走势见「延迟走势（Egern 版 v2）」"
+author: "路小雨（原作）/ jadkg Egern 适配 / 晓东改 v2"
+icon: "waveform.path.ecg"
+homepage: "https://github.com/Yin886/egern-widget"
+
+env_schema:
+  POLICY:
+    name: "检测所用策略组 / 节点"
+    description: "填写 Egern 里已有的策略组或节点名称，所有检测请求都会走它；留空则按当前规则分流（规则模式）。填 DIRECT 可测直连"
+    default_value: ""
+  EXIT_POLICY:
+    name: "出口检测策略组"
+    description: "出口 IP、纯净度和延迟走这个策略组检测，默认代理总控；留空按规则分流（查 IP 域名没命中规则时会落最终兜底）。流媒体/AI 不受影响；填了 POLICY 时以 POLICY 为准"
+    default_value: "代理总控"
+  MODE_NAME:
+    name: "右上角模式标签"
+    description: "仅用于显示（脚本读不到 Egern 当前出站模式）。留空自动：未指定策略组显示「规则模式」，指定了显示「指定策略」"
+    options:
+      - "规则模式"
+      - "全局代理"
+      - "直连模式"
+      - "指定策略"
+  THEME:
+    name: "外观"
+    description: "自动 = 跟随系统日间 / 夜间模式；也可固定为日间或夜间"
+    default_value: "自动"
+    options:
+      - "自动"
+      - "日间"
+      - "夜间"
+  REFRESH_MIN:
+    name: "刷新间隔（分钟）"
+    description: "系统会参考此值安排刷新，实际频率由 iOS 决定"
+    default_value: "10"
+    options:
+      - "5"
+      - "10"
+      - "15"
+      - "30"
+  MUSE_URL:
+    name: "Muse 检测地址（可选）"
+    description: "默认 https://muse.ai/ ；如果你用的是别的入口，可以改成对应地址"
+    default_value: ""
+  MUSE_ICON_URL:
+    name: "Muse 图标地址（可选）"
+    description: "默认 https://icons.jennie.win/apps/Muse.png 。首次运行时下载并缓存；下载失败会用备用图标。图片需小于 120KB"
+    default_value: ""
+
+scriptings:
+  - generic:
+      name: "net-radar-egern-v2"
+      script_url: "https://raw.githubusercontent.com/Yin886/egern-widget/main/net-radar-egern-v2.js"
+      update_interval: 3600
+      timeout: 30
+
+widgets:
+  - name: "网络诊断雷达 v2"
+    script_name: "net-radar-egern-v2"
